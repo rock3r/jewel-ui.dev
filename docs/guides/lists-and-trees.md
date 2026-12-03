@@ -109,6 +109,63 @@ The default scrollbar supports `ScrollState`, `LazyListState`, `LazyGridState` a
 other state, or when the scrollable content differs from the container's own content, pass
 a `ScrollbarAdapter` as `adapter`. The adapter controls the thumb size and position.
 
+### Content that scrolls on both axes
+
+`Scrollable2DContainer` adds themed vertical and horizontal scrollbars to content that
+scrolls on both axes at the same time. Import it from
+`org.jetbrains.jewel.ui.component`. It is annotated experimental.
+
+Give the container a finite size on both axes. Nesting it inside another scrollable
+layout often leaves one axis unbounded, which the container does not support.
+
+For content that does not scroll itself, use the overload that takes a `Scroll2DState`.
+The container scrolls the content. The state defaults to `rememberScroll2DState()`, from
+`org.jetbrains.jewel.foundation.scroll`.
+
+```kotlin
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import org.jetbrains.jewel.foundation.ExperimentalJewelApi
+import org.jetbrains.jewel.ui.component.Scrollable2DContainer
+
+@OptIn(ExperimentalJewelApi::class)
+@Composable
+fun Grid() {
+    Scrollable2DContainer(modifier = Modifier.fillMaxWidth().height(200.dp)) {
+        // content larger than the container on both axes
+    }
+}
+```
+
+Do not apply a scroll modifier to that content. The container owns the scroll.
+
+To jump or animate to a position, call `scrollTo()` or `animateScrollTo()` on the
+`Scroll2DState`. `value` is the current position in pixels. It increases when the content
+scrolls forward: down, and toward the end edge. In a right-to-left layout, the content
+starts at the right edge, and a `value` of zero still means the start edge is visible.
+
+This container does not scroll a focused child into view, and it does not handle the
+**Page Up** and **Page Down** keys.
+
+For content that scrolls itself, such as a lazy 2D layout, use the overload that takes a
+horizontal and a vertical `ScrollableState` as the first two arguments. The container
+draws the scrollbars and leaves scrolling to the content. When a default adapter is not
+enough, pass `horizontalAdapter` or `verticalAdapter`. The axis views
+`horizontalScrollableState` and `verticalScrollableState` on a `Scroll2DState` work with
+the default adapter.
+
+When both scrollbars show, the corner between them stays empty. To keep content clear of
+overlay scrollbars, give it padding of `scrollbarContentSafePadding()` on the end and
+bottom.
+
+To scroll on both axes without the container, apply `Modifier.scroll2D()` from
+`org.jetbrains.jewel.foundation.scroll`, and pass a `Scroll2DState`. The same finite-size
+rule applies. `enabled` defaults to `true`. A scroll through the state still works when
+`enabled` is `false`.
+
 To add a scrollbar to a layout without wrapping it in a container, use
 `Modifier.scrollIndicator()`. The modifier draws the scrollbar over the layout it
 modifies, and handles thumb drags and track clicks. Pass the same state that scrolls the

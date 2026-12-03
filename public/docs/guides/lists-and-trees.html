@@ -301,6 +301,31 @@ VerticallyScrollableContainer {
     }
 }</code></pre></div>
 <p>The default scrollbar supports <code>ScrollState</code>, <code>LazyListState</code>, <code>LazyGridState</code> and <code>TextFieldScrollState</code>. For any other state, or when the scrollable content differs from the container's own content, pass a <code>ScrollbarAdapter</code> as <code>adapter</code>. The adapter controls the thumb size and position.</p>
+<h3 id="content-that-scrolls-on-both-axes"><a class="anchor" href="#content-that-scrolls-on-both-axes">Content that scrolls on both axes</a></h3>
+<p><code>Scrollable2DContainer</code> adds themed vertical and horizontal scrollbars to content that scrolls on both axes at the same time. Import it from <code>org.jetbrains.jewel.ui.component</code>. It is annotated experimental.</p>
+<p>Give the container a finite size on both axes. Nesting it inside another scrollable layout often leaves one axis unbounded, which the container does not support.</p>
+<p>For content that does not scroll itself, use the overload that takes a <code>Scroll2DState</code>. The container scrolls the content. The state defaults to <code>rememberScroll2DState()</code>, from <code>org.jetbrains.jewel.foundation.scroll</code>.</p>
+<div class="code"><pre><code class="lang-kotlin"><span class="c-kw">import</span> androidx.compose.foundation.layout.fillMaxWidth
+<span class="c-kw">import</span> androidx.compose.foundation.layout.height
+<span class="c-kw">import</span> androidx.compose.runtime.Composable
+<span class="c-kw">import</span> androidx.compose.ui.Modifier
+<span class="c-kw">import</span> androidx.compose.ui.unit.dp
+<span class="c-kw">import</span> org.jetbrains.jewel.foundation.ExperimentalJewelApi
+<span class="c-kw">import</span> org.jetbrains.jewel.ui.component.Scrollable2DContainer
+
+<span class="c-kw">@OptIn</span>(ExperimentalJewelApi::<span class="c-kw">class</span>)
+<span class="c-kw">@Composable</span>
+<span class="c-kw">fun</span> <span class="c-fn">Grid</span>() {
+    <span class="c-fn">Scrollable2DContainer</span>(modifier = Modifier.<span class="c-fn">fillMaxWidth</span>().<span class="c-fn">height</span>(<span class="c-num">200.dp</span>)) {
+        <span class="c-com">// content larger than the container on both axes</span>
+    }
+}</code></pre></div>
+<p>Do not apply a scroll modifier to that content. The container owns the scroll.</p>
+<p>To jump or animate to a position, call <code>scrollTo()</code> or <code>animateScrollTo()</code> on the <code>Scroll2DState</code>. <code>value</code> is the current position in pixels. It increases when the content scrolls forward: down, and toward the end edge. In a right-to-left layout, the content starts at the right edge, and a <code>value</code> of zero still means the start edge is visible.</p>
+<p>This container does not scroll a focused child into view, and it does not handle the <strong>Page Up</strong> and <strong>Page Down</strong> keys.</p>
+<p>For content that scrolls itself, such as a lazy 2D layout, use the overload that takes a horizontal and a vertical <code>ScrollableState</code> as the first two arguments. The container draws the scrollbars and leaves scrolling to the content. When a default adapter is not enough, pass <code>horizontalAdapter</code> or <code>verticalAdapter</code>. The axis views <code>horizontalScrollableState</code> and <code>verticalScrollableState</code> on a <code>Scroll2DState</code> work with the default adapter.</p>
+<p>When both scrollbars show, the corner between them stays empty. To keep content clear of overlay scrollbars, give it padding of <code>scrollbarContentSafePadding()</code> on the end and bottom.</p>
+<p>To scroll on both axes without the container, apply <code>Modifier.scroll2D()</code> from <code>org.jetbrains.jewel.foundation.scroll</code>, and pass a <code>Scroll2DState</code>. The same finite-size rule applies. <code>enabled</code> defaults to <code>true</code>. A scroll through the state still works when <code>enabled</code> is <code>false</code>.</p>
 <p>To add a scrollbar to a layout without wrapping it in a container, use <code>Modifier.scrollIndicator()</code>. The modifier draws the scrollbar over the layout it modifies, and handles thumb drags and track clicks. Pass the same state that scrolls the layout:</p>
 <div class="code"><pre><code class="lang-kotlin"><span class="c-kw">import</span> androidx.compose.foundation.lazy.LazyColumn
 <span class="c-kw">import</span> androidx.compose.foundation.lazy.rememberLazyListState
@@ -337,6 +362,7 @@ VerticallyScrollableContainer {
 <a class="lv2" href="#speed-search">Speed search</a>
 <a class="lv3" href="#where-selection-goes-when-the-filter-moves">Where selection goes when the filter moves</a>
 <a class="lv2" href="#scrollbars">Scrollbars</a>
+<a class="lv3" href="#content-that-scrolls-on-both-axes">Content that scrolls on both axes</a>
 <a class="lv2" href="#see-also">See also</a></aside>
   </div>
 </div>
