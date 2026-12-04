@@ -26,6 +26,10 @@ Import `SingleSelectionLazyColumn` or `MultiSelectionLazyColumn` from
 `org.jetbrains.jewel.foundation.lazy`. Create state with the matching
 `rememberSingleSelectionLazyListState()` or `rememberMultiSelectionLazyListState()`.
 
+**Shift**, **Ctrl** and **Cmd** do not change what a right-click selects. Right-clicking a
+selected item keeps the current selection. Right-clicking an item that is not selected
+selects only that item.
+
 `SelectableLazyColumn` is deprecated. Replace it with the component matching the required
 single-selection or multi-selection model.
 
